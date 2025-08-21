@@ -1,0 +1,42 @@
+[server]
+host = "0.0.0.0"
+port = 8080
+max_concurrent_connections = 1000
+request_timeout = "30s"
+
+[storage]
+data_dir = "./data"
+hot_storage_size_mb = 1024
+warm_storage_size_mb = 4096
+compression_enabled = true
+backup_enabled = true
+backup_interval = "1h"
+
+[index]
+index_type = "hnsw"
+dimension = 512
+ef_construction = 200
+m = 16
+max_m = 16
+max_m0 = 32
+ml = 1.44
+
+[cluster]
+node_id = "node-1"
+etcd_endpoints = ["http://localhost:2379"]
+heartbeat_interval = "10s"
+replication_factor = 3
+shard_count = 16
+
+[cache]
+enabled = true
+size_mb = 512
+ttl = "1h"
+eviction_policy = "lru"
+
+[performance]
+max_concurrent_operations = 50
+batch_size = 100
+prefetch_enabled = true
+async_write_enabled = true
+compression_level = 6

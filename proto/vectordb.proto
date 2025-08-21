@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package vectordb;
+
+service VectorService {
+    rpc Insert(InsertRequest) returns (InsertResponse);
+    rpc BatchInsert(BatchInsertRequest) returns (BatchInsertResponse);
+    rpc Search(SearchRequest) returns (SearchResponse);
+    rpc Delete(DeleteRequest) returns (DeleteResponse);
+    rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message Vector {
+    repeated float values = 1;
+}
+
+message Metadata {
+    map<string, string> fields = 1;
+}
+
+message VectorData {
+    string id = 1;
+    Vector vector = 2;
+    optional Metadata metadata = 3;
+    uint64 timestamp = 4;
+}
+
+message InsertRequest {
+    VectorData data = 1;
+}
+
+message InsertResponse {
+    bool success = 1;
+    optional string error = 2;
+}
+
+message BatchInsertRequest {
+    repeated VectorData vectors = 1;
+}
+
+message BatchInsertResponse {
+    bool success = 1;
+    optional string error = 2;
+    uint32 inserted_count = 3;
+}
+
+message SearchRequest {
+    Vector query_vector = 1;
+    uint32 k = 2;
+    optional Metadata filter = 3;
+    optional float threshold = 4;
+}
+
+message SearchResult {
+    string id = 1;
+    float score = 2;
+    optional Metadata metadata = 3;
+}
+
+message SearchResponse {
+    repeated SearchResult results = 1;
+    optional string error = 2;
+    uint64 search_time_ms = 3;
+}
+
+message DeleteRequest {
+    string id = 1;
+}
+
+message DeleteResponse {
+    bool found = 1;
+    bool success = 2;
+    optional string error = 3;
+}
+
+message GetStatsRequest {
+}
+
+message IndexStats {
+    uint64 total_vectors = 1;
+    uint32 dimension = 2;
+    uint64 memory_usage = 3;
+    uint64 hot_vectors = 4;
+    uint64 cold_vectors = 5;
+}
+
+message GetStatsResponse {
+    IndexStats stats = 1;
+    optional string error = 2;
+}
+
+message HealthCheckRequest {
+}
+
+message HealthCheckResponse {
+    bool healthy = 1;
+    string status = 2;
+}
